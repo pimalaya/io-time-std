@@ -13,7 +13,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use io_free::{app, run::Run};
+use io_free::{app, io::Io, run::Run};
 use io_time::{TimeAsk, TimeInterrupted};
 use io_time_std::TimeHostStd;
 
@@ -119,4 +119,20 @@ fn a_catalogue_takes_an_interruptible_module() {
     let slept = app.run(|io| io.sleep(Duration::MAX));
 
     assert_eq!(slept, Err(TimeInterrupted));
+}
+
+/// One coroutine on two `App`s of the catalogue, one keeping the module it
+/// built, the other with it replaced in its slot: each answers through its
+/// own module.
+#[test]
+fn a_replaced_module_answers_in_its_slot() {
+    let nap = |io: Io<AppVocab>| io.sleep(Duration::from_millis(1));
+
+    let mut plain = App::new(&());
+    let mut replaced = App::new(&());
+    let flag = Arc::new(AtomicBool::new(true));
+    replaced.modules.time = TimeHostStd::interruptible(flag, Duration::from_millis(1));
+
+    assert_eq!(plain.run(nap), Ok(()));
+    assert_eq!(replaced.run(nap), Err(TimeInterrupted));
 }

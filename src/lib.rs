@@ -12,7 +12,9 @@
 //! exports [`Module`] and [`Slot`], so a line reads
 //!
 //! ```rust,ignore
-//! io_free::app! {
+//! use io_free::app;
+//!
+//! app! {
 //!     time: io_time_std;
 //! }
 //! ```
